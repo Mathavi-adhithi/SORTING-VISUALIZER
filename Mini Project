@@ -1,1 +1,120 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.Random;
 
+public class SortingVisualizer extends JPanel {
+
+    int[] array = new int[50];
+    int delay = 50;
+
+    // Constructor
+    public SortingVisualizer() {
+        generateArray();
+
+        // Click to start sorting
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                new Thread(() -> bubbleSort()).start();
+            }
+        });
+    }
+
+    // Generate random array
+    void generateArray() {
+        Random rand = new Random();
+        for (int i = 0; i < array.length; i++) {
+            array[i] = rand.nextInt(400);
+        }
+        repaint();
+    }
+
+    // Draw bars
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        for (int i = 0; i < array.length; i++) {
+            g.setColor(Color.BLUE);
+            g.fillRect(i * 15, 500 - array[i], 10, array[i]);
+        }
+    }
+
+    // Delay for animation
+    void sleep() {
+        try {
+            Thread.sleep(delay);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Bubble Sort Visualization
+    void bubbleSort() {
+        int n = array.length;
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+
+                if (array[j] > array[j + 1]) {
+                    int temp = array[j];
+                    array[j] = array[j + 1];
+                    array[j + 1] = temp;
+                }
+
+                repaint();
+                sleep();
+            }
+        }
+    }
+
+    // Selection Sort (Optional)
+    void selectionSort() {
+        for (int i = 0; i < array.length; i++) {
+            int min = i;
+
+            for (int j = i + 1; j < array.length; j++) {
+                if (array[j] < array[min]) {
+                    min = j;
+                }
+            }
+
+            int temp = array[i];
+            array[i] = array[min];
+            array[min] = temp;
+
+            repaint();
+            sleep();
+        }
+    }
+
+    // Main method
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Sorting Visualizer");
+
+        SortingVisualizer panel = new SortingVisualizer();
+
+        // Buttons
+        JButton newArrayBtn = new JButton("New Array");
+        JButton bubbleBtn = new JButton("Bubble Sort");
+        JButton selectionBtn = new JButton("Selection Sort");
+
+        newArrayBtn.addActionListener(e -> panel.generateArray());
+        bubbleBtn.addActionListener(e -> new Thread(() -> panel.bubbleSort()).start());
+        selectionBtn.addActionListener(e -> new Thread(() -> panel.selectionSort()).start());
+
+        JPanel controls = new JPanel();
+        controls.add(newArrayBtn);
+        controls.add(bubbleBtn);
+        controls.add(selectionBtn);
+
+        frame.setLayout(new BorderLayout());
+        frame.add(panel, BorderLayout.CENTER);
+        frame.add(controls, BorderLayout.SOUTH);
+
+        frame.setSize(800, 600);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
